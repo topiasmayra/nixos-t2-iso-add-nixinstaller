@@ -4,6 +4,10 @@
   inputs = {
     nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";
     nixos-hardware.url = "github:NixOS/nixos-hardware";
+    disko = {
+      url = "github:nix-community/disko";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
   };
 
   nixConfig = {
@@ -17,12 +21,14 @@
       self,
       nixpkgs,
       nixos-hardware,
+      disko,
     }:
     let
       inherit (nixpkgs) lib;
 
       system = "x86_64-linux";
       isos = [
+        "cosmic"
         "gnome"
         "minimal"
       ];
@@ -34,7 +40,7 @@
         iso:
         (lib.nixosSystem {
           modules = [ (self + "/nix/t2-iso-${iso}.nix") ];
-          specialArgs = { inherit nixos-hardware; };
+          specialArgs = { inherit nixos-hardware disko; };
         }).config.system.build.isoImage
       );
     };
